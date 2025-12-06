@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- Meta tags for proper document structure and responsive design -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stoplight Game - Nash Equilibrium Demo</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Main Container: Wraps entire application content -->
+    <div class="container">
+        <!-- Header Section: Game Title and Introduction -->
+        <header class="game-header">
+            <h1>Stoplight Game Nash Equilibrium</h1>
+            <p class="game-description">
+                Two players approach an intersection and must decide whether to GO or STOP. 
+                This interactive demonstration shows how Nash Equilibria emerge in strategic games.
+            </p>
+        </header>
+
+        <!-- Game Content Grid: Organizes main sections in responsive layout -->
+        <div class="game-grid">
+            <!-- Left Column: Game Theory Information -->
+            <div class="game-theory-section">
+                <!-- Nash Equilibrium Explanation Card -->
+                <div class="card theory-card">
+                    <div class="card__body">
+                        <h3>Nash Equilibrium Concept</h3>
+                        <p>A Nash Equilibrium occurs when no player can improve their outcome by unilaterally changing their strategy. In this game:</p>
+                        <ul>
+                            <li><strong>GO/STOP:</strong> Nash Equilibrium - GO player gets +2, STOP player gets +1</li>
+                            <li><strong>STOP/GO:</strong> Nash Equilibrium - STOP player gets +1, GO player gets +2</li>
+                            <li><strong>GO/GO:</strong> Crash - both lose (-10 points each)</li>
+                            <li><strong>STOP/STOP:</strong> Deadlock - both get +1 point</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Payoff Matrix Display Card -->
+                <div class="card matrix-card">
+                    <div class="card__body">
+                        <h3>Payoff Matrix</h3>
+                        <p>Format: (Human Payoff, Computer Payoff)</p>
+                        <!-- Interactive Payoff Matrix Grid -->
+                        <div class="payoff-matrix" id="payoffMatrix">
+                            <div class="matrix-header">
+                                <div class="matrix-cell header-cell"></div>
+                                <div class="matrix-cell header-cell">Computer GO</div>
+                                <div class="matrix-cell header-cell">Computer STOP</div>
+                            </div>
+                            <div class="matrix-row">
+                                <div class="matrix-cell header-cell">Human GO</div>
+                                <div class="matrix-cell payoff-cell" id="cell-0-0">(-10, -10)</div>
+                                <div class="matrix-cell payoff-cell nash-cell" id="cell-0-1">(2, 1)</div>
+                            </div>
+                            <div class="matrix-row">
+                                <div class="matrix-cell header-cell">Human STOP</div>
+                                <div class="matrix-cell payoff-cell nash-cell" id="cell-1-0">(1, 2)</div>
+                                <div class="matrix-cell payoff-cell" id="cell-1-1">(1, 1)</div>
+                            </div>
+                        </div>
+                        <p class="nash-note">Green highlighted cells are Nash Equilibria</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Interactive Game Controls -->
+            <div class="game-controls-section">
+                <!-- Human Player Controls Card -->
+                <div class="card controls-card">
+                    <div class="card__body">
+                        <h3>Human Player Controls</h3>
+                        <p>Choose your strategy for this round:</p>
+                        <!-- Strategy Selection Buttons -->
+                        <div class="button-group">
+                            <button id="humanGoBtn" class="btn btn-primary">
+                                GO
+                                <span class="btn-description">Drive through intersection</span>
+                            </button>
+                            <button id="humanStopBtn" class="btn btn-secondary">
+                                STOP
+                                <span class="btn-description">Wait at intersection</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Game Results Display Card -->
+                <div class="card results-card">
+                    <div class="card__body">
+                        <h3>Game Results</h3>
+                        <!-- Current Round Results -->
+                        <div id="gameResults" class="game-results">
+                            <p class="result-prompt">Choose a strategy to start playing!</p>
+                        </div>
+
+                        <!-- Nash Equilibrium Analysis Section -->
+                        <div id="nashAnalysis" class="nash-analysis" style="display: none;">
+                            <h4>Nash Equilibrium Analysis</h4>
+                            <div id="nashExplanation"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Simulation Controls Card -->
+                <div class="card simulation-card">
+                    <div class="card__body">
+                        <h3>Simulation Mode</h3>
+                        <p>Run multiple games with random strategies:</p>
+                        <div class="simulation-controls">
+                            <div class="input-group">
+                                <label for="simulationCount">Number of games:</label>
+                                <input type="number" id="simulationCount" min="1" max="100" value="10">
+                            </div>
+                            <button id="simulateBtn" class="btn btn-primary">Run Simulation</button>
+                        </div>
+                        <!-- Simulation Progress -->
+                        <div id="simulationProgress" class="simulation-progress" style="display: none;">
+                            <div class="progress-bar">
+                                <div id="progressFill" class="progress-fill"></div>
+                            </div>
+                            <p id="progressText">Running simulation...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistics and History Section -->
+        <div class="statistics-section">
+            <!-- Game Statistics Card -->
+            <div class="card stats-card">
+                <div class="card__body">
+                    <h3>Game Statistics</h3>
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <div class="stat-value" id="totalGames">0</div>
+                            <div class="stat-label">Total Games</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="nashCount">0</div>
+                            <div class="stat-label">Nash Equilibria</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="nashPercentage">0%</div>
+                            <div class="stat-label">Nash %</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="crashCount">0</div>
+                            <div class="stat-label">Crashes</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="avgHumanPayoff">0.0</div>
+                            <div class="stat-label">Avg Human Payoff</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="avgComputerPayoff">0.0</div>
+                            <div class="stat-label">Avg Computer Payoff</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Game History Card -->
+            <div class="card history-card">
+                <div class="card__body">
+                    <div class="history-header">
+                        <h3>Game History</h3>
+                        <div class="history-controls">
+                            <button id="exportBtn" class="btn btn-secondary">Export Data</button>
+                            <button id="resetBtn" class="btn btn-secondary">Reset All</button>
+                        </div>
+                    </div>
+                    <!-- Game History Table -->
+                    <div class="table-container">
+                        <table id="historyTable" class="history-table">
+                            <thead>
+                                <tr>
+                                    <th>Round</th>
+                                    <th>Human</th>
+                                    <th>Computer</th>
+                                    <th>Human Payoff</th>
+                                    <th>Computer Payoff</th>
+                                    <th>Nash Eq?</th>
+                                    <th>Outcome</th>
+                                </tr>
+                            </thead>
+                            <tbody id="historyBody">
+                                <!-- Game history rows will be inserted here by JavaScript -->
+                            </tbody>
+                        </table>
+                        <p id="noHistory" class="no-history">No games played yet. Start by choosing a strategy!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript: Load game logic after DOM is ready -->
+    <script src="app.js"></script>
+    <script src="../q6/script.js"></script>
+</body>
+</html>
